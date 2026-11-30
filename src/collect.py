@@ -10,7 +10,7 @@ LON = -114.05
 OUTPUT_FILE = "data/bow_river_weather.csv"
 
 def get_with_retry(url, params, tries=3):
-    """Try a web request up to 3 times, waiting 30 seconds each time."""
+    """Try a web request up to 3 times, waiting 5 seconds between attempts."""
     for attempt in range(tries):
         try:
             response = requests.get(url, params=params, timeout=30)

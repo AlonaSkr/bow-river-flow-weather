@@ -26,7 +26,7 @@ An automated data pipeline and analysis of Bow River flow at Calgary and its rel
 **From scratch:**
 
 ```bash
-git clone [https://github.com/AlonaSkr/bow-river-flow-weather.git](https://github.com/AlonaSkr/bow-river-flow-weather.git)
+git clone https://github.com/AlonaSkr/bow-river-flow-weather.git
 cd bow-river-flow-weather
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt  # pandas, numpy, matplotlib, requests, jupyter
@@ -111,7 +111,7 @@ OUTPUT_FILE = "data/bow_river_weather.csv"
 
 
 def get_with_retry(url, params, tries=3):
-    """Try a web request up to 3 times, waiting 30 seconds each time."""
+    """Try a web request up to 3 times, waiting 5 seconds between attempts."""
     for attempt in range(tries):
         try:
             response = requests.get(url, params=params, timeout=30)
@@ -125,7 +125,7 @@ def get_with_retry(url, params, tries=3):
 
 # --- Step 1: Download river data ---
 print("Getting river data...")
-url = "[https://api.weather.gc.ca/collections/hydrometric-realtime/items](https://api.weather.gc.ca/collections/hydrometric-realtime/items)"
+url = "https://api.weather.gc.ca/collections/hydrometric-realtime/items"
 params = {"STATION_NUMBER": STATION, "f": "json", "limit": 2000, "sortby": "-DATETIME"}
 response = get_with_retry(url, params)
 if response is None:
@@ -141,7 +141,7 @@ river = river.groupby("time").mean().reset_index()
 
 # --- Step 2: Download weather data ---
 print("Getting weather data...")
-url = "[https://api.open-meteo.com/v1/forecast](https://api.open-meteo.com/v1/forecast)"
+url = "https://api.open-meteo.com/v1/forecast"
 params = {
     "latitude": LAT,
     "longitude": LON,
@@ -257,7 +257,7 @@ params = {
     "daily": "temperature_2m_mean,precipitation_sum,snowfall_sum",
     "timezone": "America/Edmonton",
 }
-r = requests.get("[https://archive-api.open-meteo.com/v1/archive](https://archive-api.open-meteo.com/v1/archive)", params=params, timeout=120)
+r = requests.get("https://archive-api.open-meteo.com/v1/archive", params=params, timeout=120)
 r.raise_for_status()
 weather_hist = pd.DataFrame(r.json()["daily"]).rename(columns={"time": "date"})
 weather_hist["date"] = pd.to_datetime(weather_hist["date"])
@@ -350,7 +350,3 @@ Suggestions that follow from the findings above:
 3. Check years with very low recorded winter snowfall for missing weather data before reading the snowfall chart (Q4).
 4. Keep the pipeline running to build a longer live record, and add an alert when a run fails (Q5).
 5. Build a dashboard with current flow compared with the historical average for the same date (Q1, Q2).
-
-```
-
-```
