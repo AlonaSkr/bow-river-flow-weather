@@ -423,3 +423,21 @@ Suggestions that follow from the findings above:
 3. Check years with very low recorded winter snowfall for missing weather data before reading the snowfall chart (Q4).
 4. Keep the pipeline running to build a longer live record, and add an alert when a run fails (Q5).
 5. Build a dashboard with current flow compared with the historical average for the same date (Q1, Q2).
+
+---
+
+## Data licences and attribution
+
+The MIT licence in [`LICENSE`](LICENSE) covers **the code in this repository only**. The data comes from third parties and keeps its own terms:
+
+| Data | Provider | Terms |
+| --- | --- | --- |
+| Real-time and historical river flow and level, station 05BH004 (`data/bow_river_weather.csv`, `data/bow_river_daily_history.csv`) | [Water Survey of Canada](https://wateroffice.ec.gc.ca), Environment and Climate Change Canada | [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) for the hydrometric data; the real-time API is also covered by the [ECCC Data Servers End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en). Data is provided as-is and real-time values are provisional. |
+| Hourly and historical weather (`data/bow_river_weather.csv`, `data/weather_daily_history.csv`) | [Open-Meteo](https://open-meteo.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the free API is for non-commercial use only ([terms](https://open-meteo.com/en/terms)) |
+
+**Attribution**
+
+* Contains information licensed under the Open Government Licence – Canada. Source: Environment and Climate Change Canada, Water Survey of Canada.
+* Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+
+The river data has been aggregated to hourly values and joined with weather data, which counts as a modification of the original data.
