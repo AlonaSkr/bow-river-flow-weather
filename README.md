@@ -41,7 +41,7 @@ An automated data pipeline and analysis of Bow River flow at Calgary and its rel
 - **Flow peaks in June.** The average is about 200 m³/s, roughly four times the steady winter level of about 53 m³/s. The winter level is steady partly because upstream reservoirs regulate the river.
 - **The June 2013 flood was a genuine extreme.** Flow reached 1,750 m³/s on 21 June 2013, about three times the next-highest year. In most years the highest daily flow is between about 150 and 600 m³/s.
 - **Calgary rain explains flow only weakly.** The strongest link is with rain two days earlier (correlation 0.20). The flood was driven mainly by heavy rain upstream, which this data does not cover.
-- **Winter snowfall in Calgary barely predicts June flow** (correlation 0.21). The June peak comes from mountain snowpack, which Calgary snowfall does not measure.
+- **Winter snowfall in Calgary is only modestly linked to June flow** (correlation 0.31, explaining about 10% of the variation). The June peak comes from mountain snowpack, which Calgary snowfall does not measure.
 - **The data pipeline runs on its own.** A GitHub Actions job collects river and weather data on a schedule and commits the updated CSV.
 
 ### The charts
@@ -74,7 +74,7 @@ Suggestions that follow from the findings:
 
 1. Add upstream data (for example mountain stations such as Bow River at Banff) to explain flow better than Calgary weather alone (Q3, Q4).
 2. Add a multi-day rainfall total (for example 3-day and 7-day sums) instead of single days (Q3).
-3. Check years with very low recorded winter snowfall for missing weather data before reading the snowfall chart (Q4).
+3. Use a longer or upstream snowfall record (for example mountain snow-water-equivalent stations) to test the snow and June flow link, because Calgary snowfall is a weak stand-in for the snowpack (Q4).
 4. Keep the pipeline running to build a longer live record, and add an alert when a run fails (Q5).
 5. Build a dashboard with current flow compared with the historical average for the same date (Q1, Q2).
 
@@ -111,7 +111,7 @@ The highest daily flow on record in this data is 1,750 m³/s on 21 June 2013, fo
 * **Q3. Does Calgary rainfall explain flow?**
 Only weakly. In summer, the correlation between flow and rain is 0.12 on the same day, 0.18 one day earlier, 0.20 two days earlier, then falls to 0.10 by 5–7 days. The strongest link is at about 2 days, which fits the time water takes to travel down from the mountains.
 * **Q4. Do temperature and winter snow help?**
-In the first live week (about 7 days, no rain or snow), flow had a weak negative link with same-time temperature (-0.23) and a weak positive link with temperature 48 hours earlier (0.21). One week of winter data is too short to conclude anything. Across the years, winter snowfall in Calgary has a weak positive link with June flow, with a lot of scatter. Calgary snowfall is a poor stand-in for the mountain snowpack that feeds the June peak.
+In the first live week (about 7 days, no rain or snow), flow had a weak negative link with same-time temperature (-0.23) and a weak positive link with temperature 48 hours earlier (0.21). One week of winter data is too short to conclude anything. Across the years (1941–2025), winter snowfall in Calgary has a modest positive link with June flow (r = 0.31), with a lot of scatter. Calgary snowfall is a poor stand-in for the mountain snowpack that feeds the June peak.
 * **Q5. Is the live pipeline reliable?**
 The workflow ran successfully on manual and scheduled runs. One early run failed after about 16 minutes because the weather API did not answer; adding timeouts, retries and "save the river data anyway" fixed it. GitHub's scheduled runs happen less often than every hour. Because each run re-fetches the last ~7 days and merges them, gaps between runs do not leave holes in the data.
 
@@ -409,10 +409,16 @@ for lag in range(0, 8):
     print("Rain", lag, "days earlier -> correlation:", round(r, 2))
 
 # Q4: winter snowfall (Nov-Apr) vs June flow
-hist["season_year"] = hist["year"] + (hist["month"] >= 11).astype(int)
-snow = hist[hist["month"].isin([11, 12, 1, 2, 3, 4])].groupby("season_year")["snowfall_sum"].sum()
+# Winter snow is summed from the full weather table (not the flow-joined one), because
+# winter days without a flow value were dropped in the join and would undercount snowfall.
+wx = weather_hist.copy()
+wx["year"] = wx["date"].dt.year
+wx["month"] = wx["date"].dt.month
+wx["season_year"] = wx["year"] + (wx["month"] >= 11).astype(int)
+snow = wx[wx["month"].isin([11, 12, 1, 2, 3, 4])].groupby("season_year")["snowfall_sum"].sum()
 june = hist[hist["month"] == 6].groupby("year")["flow_m3s"].mean()
 both = pd.concat([snow, june], axis=1, keys=["winter_snow_cm", "june_flow"]).dropna()
+both = both.loc[1941:]  # the 1940 season starts in January, so it is incomplete
 print(both.corr().round(2))
 both.plot.scatter(x="winter_snow_cm", y="june_flow", figsize=(6, 4))
 plt.show()
